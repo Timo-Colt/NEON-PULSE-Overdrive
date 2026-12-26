@@ -1,4 +1,4 @@
- html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
@@ -20,4 +20,273 @@
         .stat.combo .label { color: #ff2a85; }
         .stat.mode .label  { color: #ffd700; }
         .value { font-size: clamp(17px, 4.6vw, 23px); font-weight: 900; line-height: 1.15; margin-top: 2px; }
-        #lives-el { color: #ff4757
+        #lives-el { color: #ff4757; }
+        .bars { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; flex-shrink: 0; }
+        #fever-wrap, #combo-wrap, #record-wrap { position: relative; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); }
+        #fever-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00f3ff, #ff2a85, #ffd700); transition: width 0.08s linear; }
+        #combo-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff2a85, #ff9f43); transition: width 0.06s linear; }
+        #record-wrap { height: 20px; flex-shrink: 0; display: flex; align-items: center; }
+        #record-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00f3ff, #00ff88); transition: width 0.14s ease-out; }
+        #record-wrap.close-call #record-bar { background: linear-gradient(90deg, #00f3ff, #ff2a85, #ffd700); box-shadow: 0 0 14px rgba(255, 42, 133, 0.55); }
+        #record-wrap.beaten #record-bar { background: linear-gradient(90deg, #ffd700, #ff9f43, #fff3a1); box-shadow: 0 0 20px rgba(255, 215, 0, 0.75); }
+        #record-half-mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: rgba(255, 255, 255, 0.7); z-index: 2; pointer-events: none; }
+        #record-half-mark.reached { background: #ffd700; box-shadow: 0 0 8px rgba(255, 215, 0, 0.95); }
+        #record-label { position: relative; z-index: 3; width: 100%; padding: 0 10px; font-size: 10px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); pointer-events: none; }
+        #fever-wrap.surge #fever-bar { animation: pulseBar 0.2s infinite alternate; }
+        @keyframes pulseBar { from { filter: brightness(1); } to { filter: brightness(1.75); } }
+        #arena-wrap { position: relative; flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; border: 1.5px solid rgba(0, 243, 255, 0.32); background: rgba(8, 13, 22, 0.92); }
+        #arena-wrap.surge-border { border-color: #ffd700; box-shadow: 0 0 42px rgba(255, 215, 0, 0.42); }
+        #flash-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 12; transition: opacity 0.14s ease-out; }
+        #game-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+        #debug-hud { position: absolute; top: 10px; left: 10px; z-index: 15; pointer-events: none; background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(0, 243, 255, 0.4); border-radius: 9px; padding: 5px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.3; color: #7ef9ff; }
+        .top-controls { position: absolute; top: 10px; right: 10px; z-index: 15; display: flex; gap: 8px; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.58); color: #fff; font-size: 16px; font-weight: 900; display: grid; place-items: center; }
+        .icon-btn.ready { border-color: #00ff88; color: #00ff88; box-shadow: 0 0 14px rgba(0, 255, 136, 0.35); }
+        #overlay { position: absolute; inset: 0; z-index: 25; background: rgba(6, 9, 16, 0.92); backdrop-filter: blur(9px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; gap: 11px; }
+        h1 { font-size: clamp(32px, 10vw, 50px); font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; background: linear-gradient(90deg, #00f3ff, #ff2a85, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .tagline { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #00f3ff; }
+        .mode-switch { display: flex; gap: 8px; background: rgba(255, 255, 255, 0.06); padding: 4px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); }
+        .mode-btn { padding: 8px 16px; border-radius: 999px; border: none; background: transparent; color: #b8c4d4; font-weight: 800; font-size: 13px; }
+        .mode-btn.active { background: linear-gradient(45deg, #00f3ff, #7928ca); color: #fff; }
+        .daily-card { background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.5); border-radius: 12px; padding: 9px 14px; font-size: 13px; max-width: 340px; color: #ffe875; }
+        #gap-callout { display: none; font-size: 14px; font-weight: 900; color: #ffd700; letter-spacing: 0.4px; }
+        #instructions { font-size: 14px; line-height: 1.5; color: #d6dde8; max-width: 340px; }
+        #final-score { display: none; font-size: 28px; font-weight: 900; color: #00f3ff; }
+        #start-btn { padding: 15px 38px; font-size: 19px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; background: linear-gradient(45deg, #ff2a85, #7928ca); border: none; border-radius: 999px; box-shadow: 0 0 26px rgba(255, 42, 133, 0.65); touch-action: manipulation; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="hud">
+            <div class="stat"><div class="label">Score</div><div class="value" id="score-el">0</div></div>
+            <div class="stat combo"><div class="label">Streak</div><div class="value" id="combo-el">x1</div></div>
+            <div class="stat mode"><div class="label" id="timer-label">Rekord</div><div class="value" id="timer-el">0</div></div>
+            <div class="stat"><div class="label">Leben</div><div class="value" id="lives-el">♥♥♥</div></div>
+        </div>
+        <div class="bars">
+            <div id="fever-wrap" title="Surge-Meter"><div id="fever-bar"></div></div>
+            <div id="combo-wrap" title="Streak-Timer"><div id="combo-bar"></div></div>
+        </div>
+        <div id="record-wrap" title="Rekord-Jagd (50 % = Halbzeit)">
+            <div id="record-bar"></div>
+            <div id="record-half-mark" aria-hidden="true"></div>
+            <div id="record-label">
+                <span id="record-text">Rekord-Jagd</span>
+                <span id="record-pct">0%</span>
+            </div>
+        </div>
+        <div id="arena-wrap">
+            <div id="flash-layer"></div>
+            <div id="debug-hud" aria-live="off">KERNE: 0 (0/0/0)<br>FPS: 0</div>
+            <div class="top-controls">
+                <button id="joker-btn" class="icon-btn ready" type="button" title="1× Rettung ab 85 % Rekord oder 300+ Score" aria-label="Rettungs-Joker bereit">🛡</button>
+                <button id="sound-btn" class="icon-btn" type="button" aria-label="Sound umschalten" aria-pressed="false">🔊</button>
+            </div>
+            <canvas id="game-canvas"></canvas>
+            <div id="overlay">
+                <div class="tagline">Kein Bremsen · Nur Treffer</div>
+                <h1>NEON PULSE</h1>
+                <div class="mode-switch">
+                    <button class="mode-btn active" data-mode="classic" type="button">Classic</button>
+                    <button class="mode-btn" data-mode="rush" type="button">60s Rush</button>
+                </div>
+                <div class="daily-card" id="daily-box">Tages-Ziel wird geladen…</div>
+                <div id="gap-callout"></div>
+                <p id="instructions">Halte die <b>Streak</b>, zünde <b>SURGE (2×/3×)</b>.<br><b>★ Gold</b> = +50 &amp; +1 ♥ · <b>🛡 Rettung</b> ab 85 % Rekord.</p>
+                <div id="final-score"></div>
+                <button id="start-btn" type="button">Los geht’s</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function setupPWA() {
+            try {
+                const manifest = {
+                    name: 'NEON PULSE: Overdrive',
+                    short_name: 'NEON PULSE',
+                    display: 'standalone',
+                    background_color: '#090a0f',
+                    theme_color: '#090a0f',
+                    start_url: './'
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (_) {}
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                const swCode = `
+                    const CACHE = 'neon-pulse-v3';
+                    self.addEventListener('install', e => {
+                        e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']).catch(() => {})));
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', e => {
+                        e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+                        self.clients.claim();
+                    });
+                    self.addEventListener('fetch', e => {
+                        if (e.request.method !== 'GET') return;
+                        e.respondWith(fetch(e.request).then(res => {
+                            const copy = res.clone();
+                            caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+                            return res;
+                        }).catch(() => caches.match(e.request)));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+        })();
+
+        const arenaWrap = document.getElementById('arena-wrap');
+        const flashLayer = document.getElementById('flash-layer');
+        const debugHud = document.getElementById('debug-hud');
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score-el');
+        const comboEl = document.getElementById('combo-el');
+        const timerLabel = document.getElementById('timer-label');
+        const timerEl = document.getElementById('timer-el');
+        const livesEl = document.getElementById('lives-el');
+        const feverWrap = document.getElementById('fever-wrap');
+        const feverBar = document.getElementById('fever-bar');
+        const comboBar = document.getElementById('combo-bar');
+        const recordWrap = document.getElementById('record-wrap');
+        const recordBar = document.getElementById('record-bar');
+        const recordHalfMark = document.getElementById('record-half-mark');
+        const recordText = document.getElementById('record-text');
+        const recordPct = document.getElementById('record-pct');
+        const overlay = document.getElementById('overlay');
+        const startBtn = document.getElementById('start-btn');
+        const soundBtn = document.getElementById('sound-btn');
+        const jokerBtn = document.getElementById('joker-btn');
+        const gapCallout = document.getElementById('gap-callout');
+        const finalScoreEl = document.getElementById('final-score');
+        const instructionsEl = document.getElementById('instructions');
+        const dailyBox = document.getElementById('daily-box');
+        const modeBtns = [...document.querySelectorAll('.mode-btn')];
+
+        const todayKey = new Date().toISOString().slice(0, 10);
+        const seed = todayKey.split('-').reduce((a, b) => a * 31 + Number(b), 7);
+        const dailyChallenges = [
+            { label: '600+ Punkte in einem Run', check: s => s.score >= 600, reward: 250 },
+            { label: 'x7-Streak aufbauen', check: s => s.maxCombo >= 7, reward: 200 },
+            { label: '35 Kerne ohne Crash treffen', check: s => s.hits >= 35, reward: 220 },
+            { label: '2× SURGE zünden', check: s => s.surges >= 2, reward: 240 }
+        ];
+        const daily = dailyChallenges[seed % dailyChallenges.length];
+        const dailyDoneKey = 'neonPulseDailyDone_' + todayKey;
+        function renderDaily() {
+            const done = localStorage.getItem(dailyDoneKey) === '1';
+            dailyBox.innerHTML = done ? `✅ Tages-Ziel erledigt: <b>${daily.label}</b>` : `🎯 Tages-Ziel: <b>${daily.label}</b> (+${daily.reward})`;
+        }
+        renderDaily();
+
+        let mode = 'classic';
+        modeBtns.forEach(btn => btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault(); mode = btn.dataset.mode;
+            modeBtns.forEach(b => b.classList.toggle('active', b === btn)); updateHudIdle(); updateRecordUI();
+        }, { passive: false }));
+
+        let width = 360, height = 600, dpr = 1;
+        function resizeCanvas() {
+            const rect = arenaWrap.getBoundingClientRect();
+            width = Math.max(240, rect.width); height = Math.max(320, rect.height);
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            for (const t of targets) {
+                const pad = t.radius + 14;
+                t.x = Math.max(pad, Math.min(width - pad, t.x));
+                t.y = Math.max(pad, Math.min(height - pad, t.y));
+            }
+        }
+        resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+        let audioCtx = null, soundEnabled = true, musicTimer = null, musicStep = 0;
+        function ensureAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        }
+        function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {}
+        }
+        function stopMusic() { if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; } }
+        function startMusic() {
+            stopMusic();
+            const bass = [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83];
+            const arp  = [440, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25];
+            const tick = () => {
+                if (!gameActive || pausedByTab || !soundEnabled) { musicTimer = null; return; }
+                const isHyper = surgeTimer > 0 && combo >= 10;
+                const isSurge = surgeTimer > 0;
+                const mult = isHyper ? 1.5 : isSurge ? 1.25 : 1;
+                playTone(bass[musicStep % bass.length] * (isHyper ? 1.12 : 1), 0.15, 'sawtooth', isSurge ? 0.055 : 0.03);
+                if (isSurge || musicStep % 2 === 0) playTone(arp[musicStep % arp.length] * mult, 0.09, 'triangle', 0.028);
+                musicStep++; musicTimer = setTimeout(tick, isHyper ? 110 : isSurge ? 142 : 205);
+            };
+            tick();
+        }
+        function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} }
+        soundBtn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation(); e.preventDefault(); soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? '🔊' : '🔇'; soundBtn.setAttribute('aria-pressed', String(!soundEnabled));
+            if (!soundEnabled) stopMusic(); else { ensureAudio(); if (gameActive && !pausedByTab) startMusic(); }
+        }, { passive: false });
+
+        const COMBO_MAX_TIME = 3300;
+        const MAX_TARGETS = 11;
+        let score = 0, runBestBaseline = 0, halfReached = false, nearBestAnnounced = false, recordBeaten = false, jokerUsed = false;
+        let combo = 1, comboTimer = 0, maxCombo = 1, hits = 0, surges = 0, lives = 3, fever = 0, surgeTimer = 0, rushLeft = 60;
+        let targets = [], particles = [], ripples = [], floatingTexts = [];
+        let gameActive = false, pausedByTab = false, spawnTimer = 0, spawnRate = 880, lastTime = 0, shakeTime = 0, hitStopTimer = 0, rafId = 0;
+        let fpsFrames = 0, fpsAccum = 0, currentFps = 0;
+
+        function updateDebugHud() {
+            let n = 0, g = 0, b = 0;
+            for (const t of targets) {
+                if (t.kind === 'gold') g++;
+                else if (t.kind === 'bomb') b++;
+                else n++;
+            }
+            debugHud.innerHTML = `KERNE: ${targets.length} (${n}/${g}/${b})<br>FPS: ${currentFps}`;
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!gameActive) return;
+            if (document.hidden) {
+                pausedByTab = true;
+                stopMusic();
+                if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            } else {
+                pausedByTab = false;
+                resizeCanvas();
+                lastTime = performance.now();
+                if (soundEnabled) startMusic();
+                if (!rafId) rafId = requestAnimationFrame(gameLoop);
+            }
+        });
+
+        function updateJokerUI() {
+            jokerBtn.classList.toggle('ready', !jokerUsed);
+            jokerBtn.style.opacity = jokerUsed ? '0.35' : '1';
+            jokerBtn.setAttribute('aria-label', jokerUsed ? 'Rettungs-Joker verbraucht' : 'Rettungs-Joker bereit');
+        }
+        function trySaveRun(reason) {
+            const nearRecord = runBestBaseline > 0 && score >= runBestBaseline * 0.85;
+            if (mode === 'classic' && !jokerUsed && (nearRecord || score >= 300)) {
+                jokerUsed = true;
+                lives = 1;
+                targets = targets.filter(t => t.kind !== 'bomb');
+                updateLives();
+                updateJokerUI()
