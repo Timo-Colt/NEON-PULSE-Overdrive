@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090a0f">
     <title>NEON PULSE: Overdrive</title>
@@ -12,60 +13,136 @@
         html, body { width: 100%; height: 100dvh; overflow: hidden; touch-action: none; background: radial-gradient(circle at 50% 20%, #1d2b44 0%, #090a0f 100%); color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         #app { position: relative; width: 100%; height: 100dvh; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); gap: 8px; }
         #hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; z-index: 10; flex-shrink: 0; }
-        .stat { background: rgba(12, 18, 30, 0.82); border: 1px solid rgba(0, 243, 255, 0.35); border-radius: 12px; padding: 6px 5px; text-align: center; }
-        .stat.combo { border-color: rgba(255, 42, 133, 0.6); }
-        .stat.mode  { border-color: rgba(255, 215, 0, 0.55); }
-        .label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #00f3ff; font-weight: 800; }
+        .stat { background: rgba(12, 18, 30, 0.86); border: 1px solid rgba(0, 243, 255, 0.35); border-radius: 12px; padding: 6px 5px; text-align: center; }
+        .stat.combo { border-color: rgba(255, 42, 133, 0.65); }
+        .stat.mode  { border-color: rgba(255, 215, 0, 0.6); }
+        .label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #00f3ff; font-weight: 900; }
         .stat.combo .label { color: #ff2a85; }
         .stat.mode .label  { color: #ffd700; }
         .value { font-size: clamp(17px, 4.6vw, 23px); font-weight: 900; line-height: 1.15; margin-top: 2px; }
         #lives-el { color: #ff4757; }
-        #fever-wrap { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); flex-shrink: 0; }
+        .bars { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; flex-shrink: 0; }
+        #fever-wrap, #combo-wrap, #record-wrap { position: relative; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); }
         #fever-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00f3ff, #ff2a85, #ffd700); transition: width 0.08s linear; }
-        #fever-wrap.surge #fever-bar { animation: pulseBar 0.25s infinite alternate; }
-        @keyframes pulseBar { from { filter: brightness(1); } to { filter: brightness(1.55); } }
-        #arena-wrap { position: relative; flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; border: 1.5px solid rgba(0, 243, 255, 0.3); background: rgba(8, 13, 22, 0.9); }
-        #arena-wrap.surge-border { border-color: #ffd700; box-shadow: 0 0 38px rgba(255, 215, 0, 0.35); }
+        #combo-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff2a85, #ff9f43); transition: width 0.06s linear; }
+        #record-wrap { height: 20px; flex-shrink: 0; display: flex; align-items: center; }
+        #record-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00f3ff, #00ff88); transition: width 0.14s ease-out; }
+        #record-wrap.close-call #record-bar { background: linear-gradient(90deg, #00f3ff, #ff2a85, #ffd700); box-shadow: 0 0 14px rgba(255, 42, 133, 0.55); }
+        #record-wrap.beaten #record-bar { background: linear-gradient(90deg, #ffd700, #ff9f43, #fff3a1); box-shadow: 0 0 20px rgba(255, 215, 0, 0.75); }
+        #record-half-mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: rgba(255, 255, 255, 0.7); z-index: 2; pointer-events: none; }
+        #record-half-mark.reached { background: #ffd700; box-shadow: 0 0 8px rgba(255, 215, 0, 0.95); }
+        #record-label { position: relative; z-index: 3; width: 100%; padding: 0 10px; font-size: 10px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); pointer-events: none; }
+        #fever-wrap.surge #fever-bar { animation: pulseBar 0.2s infinite alternate; }
+        @keyframes pulseBar { from { filter: brightness(1); } to { filter: brightness(1.75); } }
+        #arena-wrap { position: relative; flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; border: 1.5px solid rgba(0, 243, 255, 0.32); background: rgba(8, 13, 22, 0.92); }
+        #arena-wrap.surge-border { border-color: #ffd700; box-shadow: 0 0 42px rgba(255, 215, 0, 0.42); }
+        #flash-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 12; transition: opacity 0.14s ease-out; }
         #game-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-        #sound-btn { position: absolute; top: 10px; right: 10px; z-index: 15; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 18px; display: grid; place-items: center; }
-        #overlay { position: absolute; inset: 0; z-index: 25; background: rgba(6, 9, 16, 0.88); backdrop-filter: blur(8px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; gap: 12px; }
+        #debug-hud { position: absolute; top: 10px; left: 10px; z-index: 15; pointer-events: none; background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(0, 243, 255, 0.4); border-radius: 9px; padding: 5px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.3; color: #7ef9ff; }
+        .top-controls { position: absolute; top: 10px; right: 10px; z-index: 15; display: flex; gap: 8px; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.58); color: #fff; font-size: 16px; font-weight: 900; display: grid; place-items: center; }
+        .icon-btn.ready { border-color: #00ff88; color: #00ff88; box-shadow: 0 0 14px rgba(0, 255, 136, 0.35); }
+        #overlay { position: absolute; inset: 0; z-index: 25; background: rgba(6, 9, 16, 0.92); backdrop-filter: blur(9px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; gap: 11px; }
         h1 { font-size: clamp(32px, 10vw, 50px); font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; background: linear-gradient(90deg, #00f3ff, #ff2a85, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .tagline { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #00f3ff; }
         .mode-switch { display: flex; gap: 8px; background: rgba(255, 255, 255, 0.06); padding: 4px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); }
         .mode-btn { padding: 8px 16px; border-radius: 999px; border: none; background: transparent; color: #b8c4d4; font-weight: 800; font-size: 13px; }
         .mode-btn.active { background: linear-gradient(45deg, #00f3ff, #7928ca); color: #fff; }
-        .daily-card { background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.45); border-radius: 12px; padding: 9px 14px; font-size: 13px; max-width: 340px; color: #ffe875; }
-        #instructions { font-size: 14px; line-height: 1.45; color: #d0d7e2; max-width: 340px; }
-        #final-score { display: none; font-size: 30px; font-weight: 900; color: #00f3ff; }
-        #start-btn { padding: 15px 38px; font-size: 19px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; background: linear-gradient(45deg, #ff2a85, #7928ca); border: none; border-radius: 999px; box-shadow: 0 0 24px rgba(255, 42, 133, 0.55); touch-action: manipulation; }
+        .daily-card { background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.5); border-radius: 12px; padding: 9px 14px; font-size: 13px; max-width: 340px; color: #ffe875; }
+        #gap-callout { display: none; font-size: 14px; font-weight: 900; color: #ffd700; letter-spacing: 0.4px; }
+        #instructions { font-size: 14px; line-height: 1.5; color: #d6dde8; max-width: 340px; }
+        #final-score { display: none; font-size: 28px; font-weight: 900; color: #00f3ff; }
+        #start-btn { padding: 15px 38px; font-size: 19px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; background: linear-gradient(45deg, #ff2a85, #7928ca); border: none; border-radius: 999px; box-shadow: 0 0 26px rgba(255, 42, 133, 0.65); touch-action: manipulation; }
     </style>
 </head>
 <body>
     <div id="app">
         <div id="hud">
             <div class="stat"><div class="label">Score</div><div class="value" id="score-el">0</div></div>
-            <div class="stat combo"><div class="label">Kombo</div><div class="value" id="combo-el">x1</div></div>
-            <div class="stat mode"><div class="label" id="timer-label">Best</div><div class="value" id="timer-el">0</div></div>
+            <div class="stat combo"><div class="label">Streak</div><div class="value" id="combo-el">x1</div></div>
+            <div class="stat mode"><div class="label" id="timer-label">Rekord</div><div class="value" id="timer-el">0</div></div>
             <div class="stat"><div class="label">Leben</div><div class="value" id="lives-el">♥♥♥</div></div>
         </div>
-        <div id="fever-wrap"><div id="fever-bar"></div></div>
+        <div class="bars">
+            <div id="fever-wrap" title="Surge-Meter"><div id="fever-bar"></div></div>
+            <div id="combo-wrap" title="Streak-Timer"><div id="combo-bar"></div></div>
+        </div>
+        <div id="record-wrap" title="Rekord-Jagd (50 % = Halbzeit)">
+            <div id="record-bar"></div>
+            <div id="record-half-mark" aria-hidden="true"></div>
+            <div id="record-label">
+                <span id="record-text">Rekord-Jagd</span>
+                <span id="record-pct">0%</span>
+            </div>
+        </div>
         <div id="arena-wrap">
-            <button id="sound-btn" type="button" aria-label="Sound umschalten" aria-pressed="false">🔊</button>
+            <div id="flash-layer"></div>
+            <div id="debug-hud" aria-live="off">KERNE: 0 (0/0/0)<br>FPS: 0</div>
+            <div class="top-controls">
+                <button id="joker-btn" class="icon-btn ready" type="button" title="1× Rettung ab 85 % Rekord oder 300+ Score" aria-label="Rettungs-Joker bereit">🛡</button>
+                <button id="sound-btn" class="icon-btn" type="button" aria-label="Sound umschalten" aria-pressed="false">🔊</button>
+            </div>
             <canvas id="game-canvas"></canvas>
             <div id="overlay">
+                <div class="tagline">Kein Bremsen · Nur Treffer</div>
                 <h1>NEON PULSE</h1>
                 <div class="mode-switch">
                     <button class="mode-btn active" data-mode="classic" type="button">Classic</button>
                     <button class="mode-btn" data-mode="rush" type="button">60s Rush</button>
                 </div>
-                <div class="daily-card" id="daily-box">Tages-Challenge lädt…</div>
-                <p id="instructions">Tippe Kerne für <b>SURGE (2×)</b> &amp; Kombo.<br><b>Gold</b> = +50 &amp; +1 ♥ · <b>Rot</b> = Bombe (nicht antippen!).</p>
+                <div class="daily-card" id="daily-box">Tages-Ziel wird geladen…</div>
+                <div id="gap-callout"></div>
+                <p id="instructions">Halte die <b>Streak</b>, zünde <b>SURGE (2×/3×)</b>.<br><b>★ Gold</b> = +50 &amp; +1 ♥ · <b>🛡 Rettung</b> ab 85 % Rekord.</p>
                 <div id="final-score"></div>
-                <button id="start-btn" type="button">Starten</button>
+                <button id="start-btn" type="button">Los geht’s</button>
             </div>
         </div>
     </div>
     <script>
+        (function setupPWA() {
+            try {
+                const manifest = {
+                    name: 'NEON PULSE: Overdrive',
+                    short_name: 'NEON PULSE',
+                    display: 'standalone',
+                    background_color: '#090a0f',
+                    theme_color: '#090a0f',
+                    start_url: './'
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (_) {}
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                const swCode = `
+                    const CACHE = 'neon-pulse-v3';
+                    self.addEventListener('install', e => {
+                        e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']).catch(() => {})));
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', e => {
+                        e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+                        self.clients.claim();
+                    });
+                    self.addEventListener('fetch', e => {
+                        if (e.request.method !== 'GET') return;
+                        e.respondWith(fetch(e.request).then(res => {
+                            const copy = res.clone();
+                            caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+                            return res;
+                        }).catch(() => caches.match(e.request)));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+        })();
+
         const arenaWrap = document.getElementById('arena-wrap');
+        const flashLayer = document.getElementById('flash-layer');
+        const debugHud = document.getElementById('debug-hud');
         const canvas = document.getElementById('game-canvas');
         const ctx = canvas.getContext('2d');
         const scoreEl = document.getElementById('score-el');
@@ -75,9 +152,17 @@
         const livesEl = document.getElementById('lives-el');
         const feverWrap = document.getElementById('fever-wrap');
         const feverBar = document.getElementById('fever-bar');
+        const comboBar = document.getElementById('combo-bar');
+        const recordWrap = document.getElementById('record-wrap');
+        const recordBar = document.getElementById('record-bar');
+        const recordHalfMark = document.getElementById('record-half-mark');
+        const recordText = document.getElementById('record-text');
+        const recordPct = document.getElementById('record-pct');
         const overlay = document.getElementById('overlay');
         const startBtn = document.getElementById('start-btn');
         const soundBtn = document.getElementById('sound-btn');
+        const jokerBtn = document.getElementById('joker-btn');
+        const gapCallout = document.getElementById('gap-callout');
         const finalScoreEl = document.getElementById('final-score');
         const instructionsEl = document.getElementById('instructions');
         const dailyBox = document.getElementById('daily-box');
@@ -86,23 +171,23 @@
         const todayKey = new Date().toISOString().slice(0, 10);
         const seed = todayKey.split('-').reduce((a, b) => a * 31 + Number(b), 7);
         const dailyChallenges = [
-            { label: 'Erreiche 600 Punkte in einem Run', check: s => s.score >= 600, reward: 250 },
-            { label: 'Baue eine x7-Kombo auf', check: s => s.maxCombo >= 7, reward: 200 },
-            { label: 'Triff 35 Kerne ohne Game Over', check: s => s.hits >= 35, reward: 220 },
-            { label: 'Aktiviere SURGE mindestens 2×', check: s => s.surges >= 2, reward: 240 }
+            { label: '600+ Punkte in einem Run', check: s => s.score >= 600, reward: 250 },
+            { label: 'x7-Streak aufbauen', check: s => s.maxCombo >= 7, reward: 200 },
+            { label: '35 Kerne ohne Crash treffen', check: s => s.hits >= 35, reward: 220 },
+            { label: '2× SURGE zünden', check: s => s.surges >= 2, reward: 240 }
         ];
         const daily = dailyChallenges[seed % dailyChallenges.length];
         const dailyDoneKey = 'neonPulseDailyDone_' + todayKey;
         function renderDaily() {
             const done = localStorage.getItem(dailyDoneKey) === '1';
-            dailyBox.innerHTML = done ? `✅ Tages-Challenge erledigt: ${daily.label}` : `🎯 Heute: <b>${daily.label}</b> (+${daily.reward} Bonus)`;
+            dailyBox.innerHTML = done ? `✅ Tages-Ziel erledigt: <b>${daily.label}</b>` : `🎯 Tages-Ziel: <b>${daily.label}</b> (+${daily.reward})`;
         }
         renderDaily();
 
         let mode = 'classic';
         modeBtns.forEach(btn => btn.addEventListener('pointerdown', (e) => {
             e.preventDefault(); mode = btn.dataset.mode;
-            modeBtns.forEach(b => b.classList.toggle('active', b === btn)); updateHudIdle();
+            modeBtns.forEach(b => b.classList.toggle('active', b === btn)); updateHudIdle(); updateRecordUI();
         }, { passive: false }));
 
         let width = 360, height = 600, dpr = 1;
@@ -112,6 +197,11 @@
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            for (const t of targets) {
+                const pad = t.radius + 14;
+                t.x = Math.max(pad, Math.min(width - pad, t.x));
+                t.y = Math.max(pad, Math.min(height - pad, t.y));
+            }
         }
         resizeCanvas(); window.addEventListener('resize', resizeCanvas);
 
@@ -137,11 +227,13 @@
             const bass = [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83];
             const arp  = [440, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25];
             const tick = () => {
-                if (!gameActive || !soundEnabled) { musicTimer = null; return; }
-                const s = surgeTimer > 0;
-                playTone(bass[musicStep % bass.length], 0.16, 'sawtooth', s ? 0.05 : 0.03);
-                if (s || musicStep % 2 === 0) playTone(arp[musicStep % arp.length] * (s ? 1.25 : 1), 0.09, 'triangle', 0.025);
-                musicStep++; musicTimer = setTimeout(tick, s ? 145 : 210);
+                if (!gameActive || pausedByTab || !soundEnabled) { musicTimer = null; return; }
+                const isHyper = surgeTimer > 0 && combo >= 10;
+                const isSurge = surgeTimer > 0;
+                const mult = isHyper ? 1.5 : isSurge ? 1.25 : 1;
+                playTone(bass[musicStep % bass.length] * (isHyper ? 1.12 : 1), 0.15, 'sawtooth', isSurge ? 0.055 : 0.03);
+                if (isSurge || musicStep % 2 === 0) playTone(arp[musicStep % arp.length] * mult, 0.09, 'triangle', 0.028);
+                musicStep++; musicTimer = setTimeout(tick, isHyper ? 110 : isSurge ? 142 : 205);
             };
             tick();
         }
@@ -149,37 +241,133 @@
         soundBtn.addEventListener('pointerdown', (e) => {
             e.stopPropagation(); e.preventDefault(); soundEnabled = !soundEnabled;
             soundBtn.textContent = soundEnabled ? '🔊' : '🔇'; soundBtn.setAttribute('aria-pressed', String(!soundEnabled));
-            if (!soundEnabled) stopMusic(); else { ensureAudio(); if (gameActive) startMusic(); }
+            if (!soundEnabled) stopMusic(); else { ensureAudio(); if (gameActive && !pausedByTab) startMusic(); }
         }, { passive: false });
 
-        let score = 0, combo = 1, maxCombo = 1, hits = 0, surges = 0, lives = 3, fever = 0, surgeTimer = 0, rushLeft = 60;
+        const COMBO_MAX_TIME = 3300;
+        const MAX_TARGETS = 11;
+        let score = 0, runBestBaseline = 0, halfReached = false, nearBestAnnounced = false, recordBeaten = false, jokerUsed = false;
+        let combo = 1, comboTimer = 0, maxCombo = 1, hits = 0, surges = 0, lives = 3, fever = 0, surgeTimer = 0, rushLeft = 60;
         let targets = [], particles = [], ripples = [], floatingTexts = [];
-        let gameActive = false, spawnTimer = 0, spawnRate = 920, lastTime = 0, shakeTime = 0, hitStopTimer = 0;
+        let gameActive = false, pausedByTab = false, spawnTimer = 0, spawnRate = 880, lastTime = 0, shakeTime = 0, hitStopTimer = 0, rafId = 0;
+        let fpsFrames = 0, fpsAccum = 0, currentFps = 0;
+
+        function updateDebugHud() {
+            let n = 0, g = 0, b = 0;
+            for (const t of targets) {
+                if (t.kind === 'gold') g++;
+                else if (t.kind === 'bomb') b++;
+                else n++;
+            }
+            debugHud.innerHTML = `KERNE: ${targets.length} (${n}/${g}/${b})<br>FPS: ${currentFps}`;
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!gameActive) return;
+            if (document.hidden) {
+                pausedByTab = true;
+                stopMusic();
+                if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            } else {
+                pausedByTab = false;
+                resizeCanvas();
+                lastTime = performance.now();
+                if (soundEnabled) startMusic();
+                if (!rafId) rafId = requestAnimationFrame(gameLoop);
+            }
+        });
+
+        function updateJokerUI() {
+            jokerBtn.classList.toggle('ready', !jokerUsed);
+            jokerBtn.style.opacity = jokerUsed ? '0.35' : '1';
+            jokerBtn.setAttribute('aria-label', jokerUsed ? 'Rettungs-Joker verbraucht' : 'Rettungs-Joker bereit');
+        }
+        function trySaveRun(reason) {
+            const nearRecord = runBestBaseline > 0 && score >= runBestBaseline * 0.85;
+            if (mode === 'classic' && !jokerUsed && (nearRecord || score >= 300)) {
+                jokerUsed = true;
+                lives = 1;
+                targets = targets.filter(t => t.kind !== 'bomb');
+                updateLives();
+                updateJokerUI();
+                triggerFlash('#00ff88', 0.35);
+                floatingTexts.push(new FloatingText(width / 2, height * 0.45, 'RETTUNG! +1 ♥', '#00ff88'));
+                playTone(1046.5, 0.22, 'triangle', 0.16);
+                vibrate([30, 20, 40]);
+                return true;
+            }
+            finishRun(reason);
+            return false;
+        }
+
+        function triggerFlash(color, alpha = 0.24) {
+            flashLayer.style.background = color;
+            flashLayer.style.opacity = String(alpha);
+            requestAnimationFrame(() => { flashLayer.style.opacity = '0'; });
+        }
 
         function bestKey() { return 'neonPulseBest_' + mode; }
         function getBest() { return Number(localStorage.getItem(bestKey()) || 0); }
         function updateHudIdle() {
-            timerLabel.textContent = mode === 'rush' ? 'Zeit' : 'Best';
+            timerLabel.textContent = mode === 'rush' ? 'Zeit' : 'Rekord';
             timerEl.textContent = mode === 'rush' ? '60s' : String(getBest());
         }
-        updateHudIdle();
+        function updateRecordUI() {
+            const target = gameActive ? runBestBaseline : getBest();
+            if (target <= 0) {
+                recordWrap.classList.remove('beaten', 'close-call');
+                recordHalfMark.classList.remove('reached');
+                recordBar.style.width = gameActive ? '100%' : '0%';
+                recordText.textContent = gameActive ? 'Setze den ersten Rekord!' : 'Noch kein Rekord';
+                recordPct.textContent = gameActive ? '★' : '0%';
+                return;
+            }
+            const ratio = score / target;
+            const pct = Math.min(999, Math.round(ratio * 100));
+            const isHalf = ratio >= 0.5;
+            const isClose = ratio >= 0.85 && ratio <= 1;
+            recordHalfMark.classList.toggle('reached', isHalf);
+            recordBar.style.width = `${Math.min(100, ratio * 100)}%`;
+            recordPct.textContent = `${pct}%`;
+            if (score > target) {
+                recordWrap.classList.remove('close-call');
+                recordWrap.classList.add('beaten');
+                recordText.textContent = `🏆 REKORD GEKNACKT (+${score - target})`;
+            } else {
+                recordWrap.classList.remove('beaten');
+                recordWrap.classList.toggle('close-call', isClose);
+                const left = Math.max(0, target - score);
+                recordText.textContent = isClose ? `🔥 FAST DRAN! Nur ${left}` : `Noch ${left} bis Rekord${isHalf ? ' · 50% ✓' : ''}`;
+            }
+        }
+        updateHudIdle(); updateRecordUI(); updateJokerUI(); updateDebugHud();
 
-        function findSpawnPosition(radius, minGap = 16) {
-            const pad = radius + 18;
-            const maxX = Math.max(pad + 10, width - pad);
-            const maxY = Math.max(pad + 10, height - pad);
-            for (let attempt = 0; attempt < 25; attempt++) {
+        function findSpawnPosition(radius, kind, minGap = 16) {
+            const pad = radius + 16;
+            const maxX = Math.max(pad + 8, width - pad);
+            const maxY = Math.max(pad + 8, height - pad);
+            for (let attempt = 0; attempt < 35; attempt++) {
                 const x = pad + Math.random() * Math.max(1, maxX - pad);
                 const y = pad + Math.random() * Math.max(1, maxY - pad);
-                if (!targets.some(t => Math.hypot(x - t.x, y - t.y) < radius + t.radius + minGap)) {
-                    return { x, y };
-                }
+                const ok = targets.every(t => {
+                    const extra = (kind === 'bomb' && t.kind === 'gold') || (kind === 'gold' && t.kind === 'bomb') ? 24 : 0;
+                    return Math.hypot(x - t.x, y - t.y) >= radius + t.radius + minGap + extra;
+                });
+                if (ok) return { x, y };
             }
+            let bestPos = null, bestDist = -1;
+            for (let attempt = 0; attempt < 16; attempt++) {
+                const x = pad + Math.random() * Math.max(1, maxX - pad);
+                const y = pad + Math.random() * Math.max(1, maxY - pad);
+                const minD = targets.reduce((m, t) => Math.min(m, Math.hypot(x - t.x, y - t.y) - t.radius), Infinity);
+                if (minD > bestDist) { bestDist = minD; bestPos = { x, y }; }
+            }
+            if (bestPos && bestDist > radius * 0.55) return bestPos;
             return null;
         }
 
         function separateTargets() {
-            const minGap = 10;
+            const minGap = 12;
             for (let i = 0; i < targets.length; i++) {
                 for (let j = i + 1; j < targets.length; j++) {
                     const a = targets[i], b = targets[j];
@@ -194,17 +382,19 @@
                     }
                 }
             }
+            for (const t of targets) {
+                const pad = t.radius + 14;
+                t.x = Math.max(pad, Math.min(width - pad, t.x));
+                t.y = Math.max(pad, Math.min(height - pad, t.y));
+            }
         }
 
         class Target {
             constructor(kind, radius, x, y) {
-                this.kind = kind;
-                this.radius = radius;
-                this.x = x;
-                this.y = y;
-                this.vx = (Math.random() - 0.5) * (kind === 'bomb' ? 45 : 28);
-                this.vy = (Math.random() - 0.5) * (kind === 'bomb' ? 45 : 28);
-                this.maxLife = kind === 'gold' ? 1700 : kind === 'bomb' ? 2500 : Math.max(880, 2250 - score * 0.9);
+                this.kind = kind; this.radius = radius; this.x = x; this.y = y;
+                this.vx = (Math.random() - 0.5) * (kind === 'bomb' ? 44 : 28);
+                this.vy = (Math.random() - 0.5) * (kind === 'bomb' ? 44 : 28);
+                this.maxLife = kind === 'gold' ? 1760 : kind === 'bomb' ? 2500 : Math.max(920, 2200 - score * 0.7);
                 this.life = this.maxLife;
                 this.color = kind === 'bomb' ? '#ff2a4b' : kind === 'gold' ? '#ffd700' : `hsl(${Math.random() * 60 + 175}, 100%, 60%)`;
             }
@@ -216,120 +406,193 @@
             }
             draw() {
                 const p = Math.max(0, this.life / this.maxLife);
+                ctx.save();
+                ctx.globalAlpha = 1;
                 ctx.beginPath(); ctx.arc(this.x, this.y, this.radius + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
                 ctx.strokeStyle = this.color; ctx.lineWidth = 4; ctx.stroke();
-                ctx.beginPath(); ctx.arc(this.x, this.y, this.radius * (0.48 + 0.52 * p), 0, Math.PI * 2);
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.radius * (0.56 + 0.44 * p), 0, Math.PI * 2);
                 ctx.fillStyle = this.color; ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
                 ctx.fillStyle = '#090a0f'; ctx.font = '900 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText(this.kind === 'bomb' ? '✕' : this.kind === 'gold' ? '★' : '', this.x, this.y + 1);
+                ctx.restore();
             }
         }
         class Particle {
-            constructor(x, y, color) { this.x = x; this.y = y; this.color = color; const a = Math.random() * Math.PI * 2, sp = Math.random() * 6 + 2; this.vx = Math.cos(a) * sp; this.vy = Math.sin(a) * sp; this.life = 1; this.decay = Math.random() * 0.035 + 0.025; this.size = Math.random() * 4.5 + 2; }
+            constructor(x, y, color) { this.x = x; this.y = y; this.color = color; const a = Math.random() * Math.PI * 2, sp = Math.random() * 6.8 + 2; this.vx = Math.cos(a) * sp; this.vy = Math.sin(a) * sp; this.life = 1; this.decay = Math.random() * 0.035 + 0.025; this.size = Math.random() * 4.5 + 2; }
             update() { this.x += this.vx; this.y += this.vy; this.life -= this.decay; }
-            draw() { ctx.globalAlpha = Math.max(0, this.life); ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+            draw() { ctx.save(); ctx.globalAlpha = Math.max(0, this.life); ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
         }
         class Ripple {
             constructor(x, y, color) { this.x = x; this.y = y; this.color = color; this.r = 8; this.alpha = 0.85; }
-            update() { this.r += 4; this.alpha -= 0.06; }
+            update() { this.r += 4.4; this.alpha -= 0.06; }
             draw() { if (this.alpha <= 0) return; ctx.save(); ctx.globalAlpha = this.alpha; ctx.strokeStyle = this.color; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
         }
         class FloatingText {
             constructor(x, y, text, color) { this.x = x; this.y = y; this.text = text; this.color = color; this.life = 1; }
-            update() { this.y -= 1.5; this.life -= 0.026; }
-            draw() { ctx.globalAlpha = Math.max(0, this.life); ctx.font = '900 20px sans-serif'; ctx.fillStyle = this.color; ctx.textAlign = 'center'; ctx.fillText(this.text, this.x, this.y); ctx.globalAlpha = 1; }
+            update() { this.y -= 1.6; this.life -= 0.026; }
+            draw() { ctx.save(); ctx.globalAlpha = Math.max(0, this.life); ctx.font = '900 20px sans-serif'; ctx.fillStyle = this.color; ctx.textAlign = 'center'; ctx.fillText(this.text, this.x, this.y); ctx.restore(); }
         }
         function spawnBurst(x, y, color, count = 18) { for (let i = 0; i < count; i++) particles.push(new Particle(x, y, color)); ripples.push(new Ripple(x, y, color)); }
         function updateLives() { livesEl.textContent = '♥'.repeat(Math.max(0, lives)) || '0'; }
+        function updateComboUI() {
+            comboEl.textContent = combo >= 10 && surgeTimer > 0 ? 'HYPER' : `x${combo}`;
+            comboBar.style.width = combo > 1 ? `${Math.max(0, (comboTimer / COMBO_MAX_TIME) * 100)}%` : '0%';
+        }
         function updateFeverUI() {
             const active = surgeTimer > 0;
             feverWrap.classList.toggle('surge', active); arenaWrap.classList.toggle('surge-border', active);
             feverBar.style.width = active ? `${Math.min(100, (surgeTimer / 6000) * 100)}%` : `${Math.min(100, fever)}%`;
         }
         function finishRun(reason) {
-            gameActive = false; stopMusic(); vibrate([80, 50, 120]); playTone(170, 0.25, 'sawtooth', 0.14);
+            gameActive = false; pausedByTab = false; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } stopMusic(); vibrate([80, 50, 120]); playTone(170, 0.25, 'sawtooth', 0.14);
+            const prevBest = runBestBaseline;
             let bonusText = '';
             if (localStorage.getItem(dailyDoneKey) !== '1' && daily.check({ score, maxCombo, hits, surges })) {
                 score += daily.reward; localStorage.setItem(dailyDoneKey, '1'); bonusText = ` · +${daily.reward} Tages-Bonus!`; renderDaily();
             }
             if (score > getBest()) localStorage.setItem(bestKey(), String(score));
-            updateHudIdle(); overlay.style.display = 'flex'; instructionsEl.textContent = `${reason}${bonusText}`;
-            finalScoreEl.style.display = 'block'; finalScoreEl.textContent = `SCORE: ${score} (Max x${maxCombo})`; startBtn.textContent = 'Nochmal';
+            if (score > prevBest) {
+                gapCallout.style.display = 'block';
+                gapCallout.textContent = '🏆 NEUER REKORD! Kannst du ihn halten?';
+            } else if (prevBest > 0) {
+                const diff = prevBest - score + 1;
+                gapCallout.style.display = 'block';
+                gapCallout.textContent = diff <= 80 ? `⚡ SO KNAPP! Nur ${diff} Punkte fehlen!` : `🔥 Nur ${diff} Punkte bis zum Rekord!`;
+            }
+            updateHudIdle(); updateRecordUI(); updateDebugHud(); overlay.style.display = 'flex';
+            instructionsEl.innerHTML = `<b>${reason}</b>${bonusText}<br>Ein Run noch – diesmal fällt der Rekord.`;
+            finalScoreEl.style.display = 'block'; finalScoreEl.textContent = `${score} PUNKTE · MAX x${maxCombo}`;
+            startBtn.textContent = 'Noch ein Run';
         }
         canvas.addEventListener('pointerdown', (e) => {
-            if (!gameActive) return; e.preventDefault(); ensureAudio();
+            if (!gameActive || pausedByTab) return; e.preventDefault(); ensureAudio();
             const rect = canvas.getBoundingClientRect(); const x = e.clientX - rect.left, y = e.clientY - rect.top;
             for (let i = targets.length - 1; i >= 0; i--) {
                 const t = targets[i];
                 if (Math.hypot(x - t.x, y - t.y) <= t.radius + 22) {
                     targets.splice(i, 1);
                     if (t.kind === 'bomb') {
-                        combo = 1; fever = Math.max(0, fever - 35); surgeTimer = 0; lives--; updateLives();
-                        comboEl.textContent = 'x1'; spawnBurst(t.x, t.y, '#ff2a4b', 28);
+                        combo = 1; comboTimer = 0; fever = Math.max(0, fever - 35); surgeTimer = 0; lives--; updateLives();
+                        updateComboUI(); spawnBurst(t.x, t.y, '#ff2a4b', 30); triggerFlash('#ff2a4b', 0.36);
                         floatingTexts.push(new FloatingText(t.x, t.y, 'BOOM -1 ♥', '#ff2a4b'));
                         shakeTime = 220; hitStopTimer = 85; vibrate([60, 30, 80]); playTone(110, 0.22, 'sawtooth', 0.16);
-                        updateFeverUI(); if (lives <= 0 && mode === 'classic') finishRun('Bombe erwischt!'); return;
+                        updateFeverUI(); updateDebugHud(); if (lives <= 0 && mode === 'classic') trySaveRun('Bombe erwischt'); return;
                     }
-                    hits++; const surgeMult = surgeTimer > 0 ? 2 : 1; const closeBonus = (t.life / t.maxLife) < 0.25 ? 25 : 0;
-                    const pts = ((t.kind === 'gold' ? 50 : 10) * combo * surgeMult) + closeBonus;
-                    score += pts; combo = Math.min(10, combo + 1); maxCombo = Math.max(maxCombo, combo);
-                    if (t.kind === 'gold' && lives < 3) { lives++; updateLives(); floatingTexts.push(new FloatingText(t.x, t.y - 30, '+1 ♥', '#00ff88')); }
+                    hits++;
+                    const mult = surgeTimer > 0 ? (combo >= 10 ? 3 : 2) : 1;
+                    const closeBonus = (t.life / t.maxLife) < 0.25 ? 25 : 0;
+                    const pts = ((t.kind === 'gold' ? 50 : 10) * combo * mult) + closeBonus;
+                    score += pts; combo = Math.min(10, combo + 1); comboTimer = COMBO_MAX_TIME; maxCombo = Math.max(maxCombo, combo);
+                    if (runBestBaseline > 0 && !halfReached && score >= runBestBaseline * 0.5) {
+                        halfReached = true;
+                        floatingTexts.push(new FloatingText(width / 2, height * 0.14, '50% REKORD!', '#00f3ff'));
+                        playTone(783.99, 0.14, 'triangle', 0.12);
+                    }
+                    if (runBestBaseline > 0 && !nearBestAnnounced && score >= runBestBaseline * 0.85 && score <= runBestBaseline) {
+                        nearBestAnnounced = true;
+                        floatingTexts.push(new FloatingText(width / 2, height * 0.21, 'FAST DRAN!', '#ff2a85'));
+                    }
+                    if (runBestBaseline > 0 && !recordBeaten && score > runBestBaseline) {
+                        recordBeaten = true;
+                        triggerFlash('#ffd700', 0.34);
+                        floatingTexts.push(new FloatingText(width / 2, height * 0.18, 'NEW BEST!', '#ffd700'));
+                        playTone(1174.66, 0.2, 'triangle', 0.16);
+                    }
+                    if (t.kind === 'gold') {
+                        triggerFlash('#ffd700', 0.22);
+                        if (lives < 3) { lives++; updateLives(); floatingTexts.push(new FloatingText(t.x, t.y - 30, '+1 ♥', '#00ff88')); }
+                    }
                     if (surgeTimer <= 0) {
-                        fever += t.kind === 'gold' ? 28 : 14;
-                        if (fever >= 100) { fever = 0; surgeTimer = 6000; surges++; hitStopTimer = 65; floatingTexts.push(new FloatingText(width / 2, height * 0.25, 'SURGE 2×!', '#ffd700')); playTone(980, 0.18, 'triangle', 0.16); if (soundEnabled) startMusic(); }
+                        fever += t.kind === 'gold' ? 32 : 17;
+                        if (fever >= 100) {
+                            fever = 0; surgeTimer = 6000; surges++; hitStopTimer = 65; triggerFlash('#ffd700', 0.3);
+                            floatingTexts.push(new FloatingText(width / 2, height * 0.25, 'SURGE 2×!', '#ffd700'));
+                            playTone(980, 0.18, 'triangle', 0.16); if (soundEnabled) startMusic();
+                        }
                     }
-                    if (t.kind === 'gold' || combo >= 7) hitStopTimer = Math.max(hitStopTimer, t.kind === 'gold' ? 55 : 40);
-                    scoreEl.textContent = score; comboEl.textContent = `x${combo}`; updateFeverUI();
-                    spawnBurst(t.x, t.y, t.color, t.kind === 'gold' ? 32 : 18);
+                    if (t.kind === 'gold' || combo >= 7) hitStopTimer = Math.max(hitStopTimer, t.kind === 'gold' ? 58 : 42);
+                    scoreEl.textContent = score; updateComboUI(); updateFeverUI(); updateRecordUI(); updateDebugHud();
+                    spawnBurst(t.x, t.y, t.color, t.kind === 'gold' ? 36 : 18);
                     floatingTexts.push(new FloatingText(t.x, t.y, closeBonus ? `+${pts} CLOSE!` : `+${pts}`, t.color));
                     shakeTime = t.kind === 'gold' ? 140 : 45; vibrate(t.kind === 'gold' ? [20, 20, 25] : 10);
-                    playTone((t.kind === 'gold' ? 880 : 360 + combo * 55) * surgeMult, 0.08, 'triangle', 0.12); return;
+                    playTone((t.kind === 'gold' ? 880 : 340 + combo * 60) * (mult > 1 ? 1.15 : 1), 0.08, 'triangle', 0.12); return;
                 }
             }
-            combo = 1; fever = Math.max(0, fever - 12); comboEl.textContent = 'x1'; updateFeverUI();
+            combo = 1; comboTimer = 0; fever = Math.max(0, fever - 12); updateComboUI(); updateFeverUI();
             ripples.push(new Ripple(x, y, '#ff4757')); floatingTexts.push(new FloatingText(x, y, 'MISS', '#ff4757'));
             shakeTime = 85; vibrate(30); playTone(155, 0.1, 'square', 0.07);
         }, { passive: false });
 
         function startGame() {
-            resizeCanvas(); ensureAudio(); score = 0; combo = 1; maxCombo = 1; hits = 0; surges = 0;
+            if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            pausedByTab = false;
+            resizeCanvas(); ensureAudio(); score = 0; runBestBaseline = getBest(); halfReached = false; nearBestAnnounced = false; recordBeaten = false; jokerUsed = false;
+            combo = 1; comboTimer = 0; maxCombo = 1; hits = 0; surges = 0;
             lives = 3; fever = 0; surgeTimer = 0; rushLeft = 60; hitStopTimer = 0; musicStep = 0;
-            targets = []; particles = []; ripples = []; floatingTexts = []; spawnRate = 920; spawnTimer = 0;
-            scoreEl.textContent = '0'; comboEl.textContent = 'x1'; updateHudIdle(); updateLives(); updateFeverUI();
+            fpsFrames = 0; fpsAccum = 0; currentFps = 0;
+            targets = []; particles = []; ripples = []; floatingTexts = []; spawnRate = 880; spawnTimer = 0;
+            gapCallout.style.display = 'none'; scoreEl.textContent = '0'; updateComboUI(); updateHudIdle(); updateLives(); updateFeverUI(); updateRecordUI(); updateJokerUI(); updateDebugHud();
             overlay.style.display = 'none'; gameActive = true; lastTime = performance.now();
-            playTone(540, 0.1, 'sine', 0.12); startMusic(); requestAnimationFrame(gameLoop);
+            playTone(540, 0.1, 'sine', 0.12); startMusic(); rafId = requestAnimationFrame(gameLoop);
         }
         startBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); startGame(); }, { passive: false });
 
         function gameLoop(timestamp) {
-            if (!gameActive) return;
-            const rawDt = Math.min(timestamp - lastTime, 60); lastTime = timestamp;
+            rafId = 0;
+            if (!gameActive || pausedByTab) return;
+            const rawDt = Math.min(Math.max(0, timestamp - lastTime), 60); lastTime = timestamp;
+            fpsFrames++;
+            fpsAccum += rawDt;
+            if (fpsAccum >= 350) {
+                currentFps = Math.round((fpsFrames * 1000) / fpsAccum);
+                fpsFrames = 0;
+                fpsAccum = 0;
+                updateDebugHud();
+            }
             if (hitStopTimer > 0) {
-                hitStopTimer = Math.max(0, hitStopTimer - rawDt); ctx.save();
+                hitStopTimer = Math.max(0, hitStopTimer - rawDt);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, width, height);
+                ctx.save();
                 if (shakeTime > 0) { shakeTime = Math.max(0, shakeTime - rawDt * 0.5); ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12); }
-                ctx.restore(); requestAnimationFrame(gameLoop); return;
+                for (const t of targets) t.draw();
+                for (const list of [ripples, particles, floatingTexts]) { for (const item of list) item.draw(); }
+                ctx.restore();
+                rafId = requestAnimationFrame(gameLoop); return;
             }
             const dt = rawDt, wasSurge = surgeTimer > 0;
+            if (combo > 1) {
+                comboTimer -= dt;
+                if (comboTimer <= 0) { combo = Math.max(1, combo - 1); comboTimer = combo > 1 ? COMBO_MAX_TIME * 0.65 : 0; }
+                updateComboUI();
+            }
             if (surgeTimer > 0) { surgeTimer = Math.max(0, surgeTimer - dt); updateFeverUI(); if (wasSurge && surgeTimer === 0 && soundEnabled) startMusic(); }
-            if (mode === 'rush') { rushLeft = Math.max(0, rushLeft - dt / 1000); timerEl.textContent = `${Math.ceil(rushLeft)}s`; if (rushLeft <= 0) { finishRun('Zeit abgelaufen!'); return; } }
+            if (mode === 'rush') { rushLeft = Math.max(0, rushLeft - dt / 1000); timerEl.textContent = `${Math.ceil(rushLeft)}s`; if (rushLeft <= 0) { finishRun('Zeit abgelaufen'); return; } }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, width, height);
             ctx.save();
             if (shakeTime > 0) { shakeTime -= dt; ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10); }
-            ctx.clearRect(0, 0, width, height);
             spawnTimer += dt;
             if (spawnTimer >= spawnRate) {
                 spawnTimer = 0;
-                const r = Math.random();
-                const kind = r < 0.12 ? 'gold' : r < 0.25 ? 'bomb' : 'normal';
-                const scale = Math.max(0.85, Math.min(1.22, Math.min(width, height) / 420));
-                const radius = (kind === 'bomb' ? 27 : kind === 'gold' ? 29 : 31 + Math.random() * 8) * scale;
-                const pos = findSpawnPosition(radius, 16);
-                if (pos) targets.push(new Target(kind, radius, pos.x, pos.y));
-                spawnRate = Math.max(380, spawnRate * 0.984);
+                const hasNormal = targets.some(t => t.kind === 'normal');
+                if (targets.length < MAX_TARGETS) {
+                    const r = Math.random();
+                    const kind = !hasNormal ? 'normal' : r < 0.14 ? 'gold' : r < 0.25 ? 'bomb' : 'normal';
+                    const scale = Math.max(0.85, Math.min(1.22, Math.min(width, height) / 420));
+                    const radius = (kind === 'bomb' ? 27 : kind === 'gold' ? 29 : 31 + Math.random() * 8) * scale;
+                    const pos = findSpawnPosition(radius, kind, 16);
+                    if (pos) targets.push(new Target(kind, radius, pos.x, pos.y));
+                }
+                spawnRate = Math.max(410, spawnRate * 0.985);
             }
             for (let i = targets.length - 1; i >= 0; i--) {
                 const t = targets[i]; t.update(dt);
                 if (t.life <= 0) {
-                    if (t.kind === 'normal') { combo = 1; comboEl.textContent = 'x1'; if (mode === 'classic') { lives--; updateLives(); shakeTime = 180; vibrate(60); if (lives <= 0) { targets.splice(i, 1); ctx.restore(); finishRun('Kerne kollabiert!'); return; } } }
+                    if (t.kind === 'normal') { combo = 1; comboTimer = 0; updateComboUI(); if (mode === 'classic') { lives--; updateLives(); shakeTime = 180; vibrate(60); if (lives <= 0) { targets.splice(i, 1); ctx.restore(); trySaveRun('Kern verpasst'); return; } } }
                     targets.splice(i, 1);
                 }
             }
@@ -338,7 +601,7 @@
             for (const list of [ripples, particles, floatingTexts]) {
                 for (let i = list.length - 1; i >= 0; i--) { list[i].update(); if ((list[i].life ?? list[i].alpha) <= 0) list.splice(i, 1); else list[i].draw(); }
             }
-            ctx.restore(); requestAnimationFrame(gameLoop);
+            ctx.restore(); rafId = requestAnimationFrame(gameLoop);
         }
     </script>
 </body>
